@@ -35,4 +35,7 @@ use the editor.
 - Fonts must cover Azerbaijani letters (ə, ğ, ı, ş, ç, ö, ü); check a new font renders "ə" before adopting it.
 - The brand mark lives in `src/components/landing/Logo.tsx` and `public/favicon.svg`; change both together.
 - Signed-in pages live under `src/routes/_authenticated/`; `__root.tsx` holds the only auth listener and `useSessionUser` is the read-only session view for UI.
-- Visitor form input is validated by a shared zod schema in `src/lib/<form>.ts`, used by both the form and its server function, so the rules cannot drift.
+- Visitor form input is validated by a shared zod schema in `src/lib/<form>.ts`, and repeated in the table's insert policy, so the rules cannot drift.
+- No server code: no `createServerFn`, no server routes. The browser talks to the backend through the Supabase client under RLS, because the GitHub Pages build is static files only.
+- `VITE_STATIC_HOSTING=true` is the one switch for the GitHub Pages build (SPA mode, no nitro, sub-path base) in `vite.config.ts`; without it the build stays the Lovable one, so the preview keeps working.
+- Never hardcode a root-relative URL or `window.location.origin`; use `sitePath`/`siteUrl` from `src/lib/site-url.ts`, because the site also runs under a sub-path.

@@ -9,10 +9,28 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-export default defineConfig({
-  tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
-  },
-});
+// GitHub Pages build (set by .github/workflows/deploy.yml): static files only, served from
+// https://<user>.github.io/Yolvera/. Without the switch the build is the Lovable one.
+const staticHosting = process.env["VITE_STATIC_HOSTING"] === "true";
+const pagesBase = "/Yolvera/";
+
+export default defineConfig(
+  staticHosting
+    ? {
+        // No server bundle: the output is dist/client.
+        nitro: false,
+        vite: { base: pagesBase },
+        tanstackStart: {
+          router: { basepath: pagesBase.replace(/\/$/, "") },
+          // SPA mode: one prerendered shell, every route renders in the browser.
+          spa: { enabled: true, prerender: { outputPath: "/index.html" } },
+        },
+      }
+    : {
+        tanstackStart: {
+          // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+          // nitro/vite builds from this
+          server: { entry: "server" },
+        },
+      },
+);

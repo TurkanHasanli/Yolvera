@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
+import { basePath } from "./lib/site-url";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
@@ -8,6 +9,8 @@ export const getRouter = () => {
 
   const router = createRouter({
     routeTree,
+    // "/" on Lovable hosting, "/Yolvera" on GitHub Pages (from Vite's base).
+    basepath: basePath || "/",
     context: { queryClient },
     scrollRestoration: true,
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.

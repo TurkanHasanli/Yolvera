@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { useSessionUser } from "@/hooks/use-session-user";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
+import { isStaticHosting, siteUrl } from "@/lib/site-url";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>): { mode?: "signup" } =>
@@ -82,7 +83,7 @@ function AuthPage() {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: siteUrl("/") },
         });
         if (signUpError) {
           setError(
@@ -107,7 +108,7 @@ function AuthPage() {
   async function handleProvider(provider: "google" | "lovable") {
     setError(null);
     const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: window.location.origin,
+      redirect_uri: siteUrl("/"),
     });
     if (result.error) setError("Daxil olmaq alınmadı. Yenidən cəhd edin.");
   }
@@ -120,7 +121,7 @@ function AuthPage() {
       return;
     }
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: siteUrl("/reset-password"),
     });
     if (resetError) setError("Link göndərilmədi. Bir az sonra yenidən cəhd edin.");
     else setNotice("Şifrəni yeniləmək üçün link e-poçtunuza göndərildi.");
@@ -140,34 +141,41 @@ function AuthPage() {
             {isSignup ? "Xaricdə təhsil yolunuza buradan başlayın." : "Hesabınıza qayıdın."}
           </p>
 
-          <div className="mt-7 grid gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => handleProvider("google")}
-              className="h-11 w-full gap-2.5 rounded-full border-google-border bg-google-surface text-google-text hover:bg-google-surface/90 hover:text-google-text"
-            >
-              <GoogleLogo />
-              Google ilə davam et
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => handleProvider("lovable")}
-              className="h-11 w-full gap-2.5 rounded-full"
-            >
-              <LovableMark className="size-[18px]!" />
-              Lovable ilə davam et
-            </Button>
-          </div>
+          {!isStaticHosting && (
+            <>
+              <div className="mt-7 grid gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => handleProvider("google")}
+                  className="h-11 w-full gap-2.5 rounded-full border-google-border bg-google-surface text-google-text hover:bg-google-surface/90 hover:text-google-text"
+                >
+                  <GoogleLogo />
+                  Google ilə davam et
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => handleProvider("lovable")}
+                  className="h-11 w-full gap-2.5 rounded-full"
+                >
+                  <LovableMark className="size-[18px]!" />
+                  Lovable ilə davam et
+                </Button>
+              </div>
 
-          <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            və ya
-            <span className="h-px flex-1 bg-border" />
-          </div>
+              <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
+                <span className="h-px flex-1 bg-border" />
+                və ya
+                <span className="h-px flex-1 bg-border" />
+              </div>
+            </>
+          )}
 
-          <form onSubmit={handleSubmit} className="grid gap-4">
+          <form
+            onSubmit={handleSubmit}
+            className={isStaticHosting ? "mt-7 grid gap-4" : "grid gap-4"}
+          >
             <div className="grid gap-2">
               <Label htmlFor="email">E-poçt</Label>
               <Input

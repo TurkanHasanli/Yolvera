@@ -1,19 +1,17 @@
 import { useMutation } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { audienceOptions, waitlistSchema, type WaitlistInput } from "@/lib/waitlist";
-import { joinWaitlist } from "@/lib/waitlist.functions";
+import { joinWaitlist } from "@/lib/waitlist-api";
 
 export function WaitlistForm() {
-  const join = useServerFn(joinWaitlist);
   const [email, setEmail] = useState("");
   const [audience, setAudience] = useState<WaitlistInput["audience"]>("student");
   const [trap, setTrap] = useState("");
   const [message, setMessage] = useState<string | null>(null);
-  const mutation = useMutation({ mutationFn: (input: WaitlistInput) => join({ data: input }) });
+  const mutation = useMutation({ mutationFn: joinWaitlist });
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
